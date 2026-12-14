@@ -202,6 +202,19 @@ def main() -> int:
         ),
     }
 
+    # Keep the previous timestamp when nothing changed, so the publisher does not
+    # commit an identical snapshot every 15 minutes.
+    try:
+        with open(OUT_PATH, "r", encoding="utf-8") as fh:
+            previous = json.load(fh)
+        if isinstance(previous, dict):
+            previous_sig = {k: v for k, v in previous.items() if k != "generated_at"}
+            current_sig = {k: v for k, v in data.items() if k != "generated_at"}
+            if previous_sig == current_sig and previous.get("generated_at"):
+                data["generated_at"] = previous["generated_at"]
+    except (FileNotFoundError, json.JSONDecodeError):
+        pass
+
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
     tmp = OUT_PATH + ".tmp"
     with open(tmp, "w", encoding="utf-8") as fh:

@@ -1,5 +1,7 @@
 .env
 *.key
 *api-key*
+publish.log
+publish.log.old
 __pycache__/
 .DS_Store

@@ -1,39 +1,43 @@
 # OpenCode Go - buyer usage dashboard
 
-A static GitHub Pages dashboard that shows **only the buyer's** weekly OpenCode Go usage.
+A GitHub Pages dashboard that shows **only the buyer's** weekly OpenCode Go usage.
 
-A scheduled GitHub Action runs every 15 minutes, calls the OpenCode usage export API for the
-buyer service account, converts list cost into the weighted weekly Go meter, writes
-`docs/usage.json`, and deploys `docs/` to GitHub Pages.
+Live page: https://nevrche.github.io/go-usage-viewer/
+
+## How it works
+
+GitHub Pages is static, and the OpenCode API only allows browser CORS from
+`https://opencode.ai`. So a web page cannot safely call OpenCode with an API key directly.
+Instead:
 
 ```
-GitHub Actions (every 15 min)
-  -> GET /console/api/v2/usage/export?range=7d&user_id=svcacct_463997fe-...
-     (Bearer token from encrypted secret OC_MONITOR_KEY)
-  -> scripts/update_usage.py -> docs/usage.json
-  -> actions/deploy-pages -> https://<owner>.github.io/<repo>/
+Windows scheduled task (every 15 min)
+  -> scripts/update_usage.py
+     -> GET /console/api/v2/usage/export?range=7d&user_id=svcacct_463997fe-...
+        (Bearer token from C:\Users\Server\funpay\monitor-api-key.txt)
+     -> weighted weekly meter calculation
+     -> docs/usage.json
+  -> git commit + push to main
+  -> GitHub Pages rebuilds https://nevrche.github.io/go-usage-viewer/
 ```
 
-- The monitor key lives only in the repository's encrypted Actions secret.
-- The published page contains only the buyer's aggregated usage, not tokens or costs of the owner.
+- The monitor key stays on the Windows host and is never committed to the repository.
+- The published page contains only the buyer's aggregated usage, not the owner's usage.
 - The page is `noindex`; treat the URL as private-ish (anyone with the link can view buyer usage).
+- Updates happen only when the numbers change; the page auto-refreshes every 60 seconds.
 
-## Setup (already done for this repo)
+## Setup
 
-1. Create the repository and push this folder.
-2. Add the secret:
-   `gh secret set OC_MONITOR_KEY --repo <owner>/<repo>` and paste the monitor key.
-3. Enable Pages with GitHub Actions as the source:
-   `gh api --method POST repos/<owner>/<repo>/pages -f build_type=workflow`
-4. Run the workflow once:
-   `gh workflow run update-usage.yml --repo <owner>/<repo>`
+1. The repo is already connected to GitHub Pages (branch `main`, folder `/docs`).
+2. The publisher is already installed on this host as the scheduled task
+   **OpenCodeGoUsageDashboard** (every 15 minutes, runs `publish.ps1`).
+3. Test it manually:
+   `C:\Users\Server\funpay\usage-site\publish.ps1`
+4. Check the log:
+   `C:\Users\Server\funpay\usage-site\publish.log`
 
-Local test (writes `docs/usage.json`):
-
-```powershell
-$env:OC_MONITOR_KEY = (Get-Content C:\Users\Server\funpay\monitor-api-key.txt | Where-Object {$_ -match '^oc_sk_'}).Trim()
-python scripts\update_usage.py
-```
+The task runs as the logged-in `Server` account. If the host reboots into a logged-out
+session, the task will not run until that user logs on again.
 
 ## How the percentage is calculated
 
@@ -67,11 +71,11 @@ Only the workspace owner/admin can open service accounts:
 4. Permissions: **Models only**
 5. Expiration: **30 days** (or 1/7/30/custom)
 6. Create and copy the key once. It starts with `oc_sk_...`
-7. Use that key in your coding client. Do not put it in a browser page or share it.
+7. Use that key in the coding client. Do not put it in a browser page or share it.
 
-Use the Go base URL `https://opencode.ai/inference/go`.
-OpenAI-compatible base: `https://opencode.ai/inference/go/openai/v1`.
-Anthropic-compatible base: `https://opencode.ai/inference/go/anthropic`.
+Go base URL: `https://opencode.ai/inference/go`
+OpenAI-compatible: `https://opencode.ai/inference/go/openai/v1`
+Anthropic-compatible: `https://opencode.ai/inference/go/anthropic`
 
 ### Personal API key (owner only)
 
@@ -81,12 +85,19 @@ Anthropic-compatible base: `https://opencode.ai/inference/go/anthropic`.
 4. Copy the key once.
 
 **Important:** a personal API key acts as the member and its usage merges with the owner's
-member usage. It is **not** separated on this dashboard. Only a **service account** key gets its
-own usage rows.
+member usage. It is **not** separated on this dashboard. Only a **service account** key gets
+its own usage rows.
+
+## Why the page does not ask for the buyer's key
+
+The buyer's key can call models, but it cannot read the workspace usage export. Only a key with
+`Usage: Read` (owner/admin or a service account with that scope) can. Putting such a key in a
+static page would expose it to every visitor. The publisher keeps it on the server and exposes
+only the already-aggregated buyer row.
 
 ## Files
 
 - `docs/index.html` - dashboard page
-- `docs/usage.json` - generated snapshot (placeholder in git until first workflow run)
+- `docs/usage.json` - generated snapshot
 - `scripts/update_usage.py` - export fetch + weighted meter calculation
-- `.github/workflows/update-usage.yml` - scheduled refresh + Pages deploy
+- `publish.ps1` - refresh, commit, push

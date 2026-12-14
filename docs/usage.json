@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T16:49:05Z",
+  "generated_at": "2026-12-14T17:31:01Z",
   "buyer_label": "Your buyer API key",
   "week_start": "2026-12-14",
   "weekly_reset_at": "2026-12-21T00:00:00Z",
@@ -7,17 +7,17 @@
   "cap_percent": 50.0,
   "grace_percent": 55.0,
   "status": "ok",
-  "requests": 1,
-  "list_cost_week": 8e-06,
+  "requests": 2,
+  "list_cost_week": 0.001438,
   "weekly_limit_usd": 30.0,
-  "meter_used_usd": 0.0,
+  "meter_used_usd": 0.0009,
   "daily": [
     {
       "day": "2026-12-14",
       "future": false,
-      "percent": 0.0,
-      "requests": 1,
-      "list_cost": 8e-06
+      "percent": 0.003,
+      "requests": 2,
+      "list_cost": 0.001438
     },
     {
       "day": "2026-12-15",
@@ -65,9 +65,9 @@
   "models": [
     {
       "model": "deepseek-v4.1-flash",
-      "percent": 0.0,
-      "requests": 1,
-      "list_cost": 8e-06
+      "percent": 0.003,
+      "requests": 2,
+      "list_cost": 0.001438
     }
   ],
   "warnings": []

@@ -1,16 +1,16 @@
 {
-  "generated_at": "2026-12-15T22:31:01Z",
+  "generated_at": "2026-12-15T23:01:01Z",
   "buyer_label": "Your buyer API key",
   "week_start": "2026-12-14",
   "weekly_reset_at": "2026-12-21T00:00:00Z",
-  "weekly_percent": 0.13,
+  "weekly_percent": 0.21,
   "cap_percent": 50.0,
   "grace_percent": 55.0,
   "status": "ok",
-  "requests": 51,
-  "list_cost_week": 0.065656,
+  "requests": 60,
+  "list_cost_week": 0.071731,
   "weekly_limit_usd": 30.0,
-  "meter_used_usd": 0.0394,
+  "meter_used_usd": 0.0637,
   "daily": [
     {
       "day": "2026-12-14",
@@ -22,9 +22,9 @@
     {
       "day": "2026-12-15",
       "future": false,
-      "percent": 0.128,
-      "requests": 48,
-      "list_cost": 0.064148
+      "percent": 0.209,
+      "requests": 57,
+      "list_cost": 0.070223
     },
     {
       "day": "2026-12-16",
@@ -68,6 +68,12 @@
       "percent": 0.131,
       "requests": 51,
       "list_cost": 0.065656
+    },
+    {
+      "model": "gpt-6-luna",
+      "percent": 0.081,
+      "requests": 9,
+      "list_cost": 0.006075
     }
   ],
   "warnings": []

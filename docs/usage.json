@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T23:01:01Z",
+  "generated_at": "2026-12-16T00:01:01Z",
   "buyer_label": "Your buyer API key",
   "week_start": "2026-12-14",
   "weekly_reset_at": "2026-12-21T00:00:00Z",
@@ -28,7 +28,7 @@
     },
     {
       "day": "2026-12-16",
-      "future": true,
+      "future": false,
       "percent": 0.0,
       "requests": 0,
       "list_cost": 0.0

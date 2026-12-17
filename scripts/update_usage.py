@@ -52,6 +52,7 @@ GO_LIMITS = {
     "longcat-2.5": 60,
     "mimo-v2.6-flash": 60,
     "deepseek-v4.1-flash": 100,
+    "deepseek-v4.1-flash-fast": 20,
     "muse-spark-1.2-contributor": 60,
     "muse-spark-1.3-contributor": 60,
     "hy4-flash": 100,
